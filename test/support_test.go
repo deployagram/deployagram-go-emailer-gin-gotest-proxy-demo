@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/deployagram/deployagram-go-emailer-gin-gotest-proxy-demo/emailer"
+	"github.com/deployagram/deployagram-go/core"
+	"github.com/deployagram/deployagram-go/gotest"
 )
 
 const (
@@ -13,15 +15,25 @@ const (
 	emailPath  = "/Emailer/email"
 )
 
+// proxyConfig routes ORG_ctm_01m33xaqvq0975h46w6bb18098:DontForget -> Emailer through the Proxy. The Proxy reaches the Emailer on the host
+// through host.docker.internal, because it runs in Docker.
+var proxyConfig = core.Route("ORG_ctm_01m33xaqvq0975h46w6bb18098:DontForget", "Emailer", "Emailer/email", "http://host.docker.internal:8080"+emailPath)
+
 // startEmailer runs the Emailer on port 8080 for the duration of the test.
-func startEmailer(t *testing.T) string {
+func startEmailer(t *testing.T) {
 	t.Helper()
 	app := emailer.New(appAddress)
 	if err := app.Start(); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = app.Stop() })
-	return "http://localhost:8080"
+}
+
+// instrumented starts the Emailer, and instruments the test so its traffic goes through the Proxy.
+func instrumented(t *testing.T, name string) *gotest.Suite {
+	t.Helper()
+	startEmailer(t)
+	return gotest.Setup(t, gotest.Config{Name: name, ProxyConfig: proxyConfig})
 }
 
 func postEmail(t *testing.T, baseURL, body string) *http.Response {
