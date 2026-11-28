@@ -14,9 +14,9 @@ const validEmailJSON = `{
 
 func TestReceiveEmail(t *testing.T) {
 	t.Run("acceptsAnEmailRequest", func(t *testing.T) {
-		baseURL := startEmailer(t)
+		deployagram := instrumented(t, "ReceiveEmailTest")
 
-		response := whenTheEmailIsPosted(t, baseURL)
+		response := whenTheEmailIsPosted(t, deployagram.ProxyURL)
 
 		thenTheResponseIsNoContent(t, response)
 		thenTheResponseIsJSON(t, response)

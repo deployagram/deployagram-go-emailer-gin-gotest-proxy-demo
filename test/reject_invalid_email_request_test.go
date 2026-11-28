@@ -9,17 +9,17 @@ const malformedEmailJSON = `{"email": "eddie@eddie.com"`
 
 func TestRejectInvalidEmailRequest(t *testing.T) {
 	t.Run("rejectsAnEmailThatIsNotValidJson", func(t *testing.T) {
-		baseURL := startEmailer(t)
+		deployagram := instrumented(t, "RejectInvalidEmailRequestTest")
 
-		response := whenMalformedJSONIsPosted(t, baseURL)
+		response := whenMalformedJSONIsPosted(t, deployagram.ProxyURL)
 
 		thenTheResponseIsBadRequest(t, response)
 	})
 
 	t.Run("rejectsAnEmailRequestThatIsNotAPost", func(t *testing.T) {
-		baseURL := startEmailer(t)
+		deployagram := instrumented(t, "RejectInvalidEmailRequestTest")
 
-		response := whenTheEmailPathIsRequestedWithGET(t, baseURL)
+		response := whenTheEmailPathIsRequestedWithGET(t, deployagram.ProxyURL)
 
 		thenTheResponseIsMethodNotAllowed(t, response)
 	})
